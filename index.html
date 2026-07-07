@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Quiz: Drag & Drop</title>
+    <style>
+        /* Desain Modern & Animasi Smooth */
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .quiz-container {
+            background-color: #ffffff;
+            max-width: 600px;
+            width: 100%;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Header & Mode Selector */
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            font-size: 24px;
+            font-weight: 800;
+            color: #4a4a4a;
+            margin-bottom: 15px;
+        }
+
+        .mode-selector {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .mode-btn {
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border: 2px solid transparent;
+            border-radius: 30px;
+            background-color: #f0f2f5;
+            color: #555;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mode-btn.active {
+            background-color: #667eea;
+            color: white;
+            box-shadow: 0 4px 10px rgba(102, 126, 234, 0.4);
+        }
+
+        .instruction {
+            text-align: center;
+            font-size: 13px;
+            color: #777;
+            margin-bottom: 25px;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        /* Drag Options */
+        .drag-options {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 30px;
+            min-height: 50px;
+        }
+
+        .draggable {
+            font-size: 15px;
+            font-weight: 600;
+            padding: 8px 18px;
+            border-radius: 8px;
+            color: white;
+            cursor: grab;
+            user-select: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .draggable:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .draggable:active {
+            cursor: grabbing;
+            transform: scale(0.95);
+        }
+
+        /* Questions */
+        .question-box {
+            margin-bottom: 22px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #eee;
+        }
+
+        .question-box:last-child {
+            border-bottom: none;
+        }
+
+        .question-text {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2d3748;
+            line-height: 2;
+        }
+
+        .translation {
+            font-size: 13px;
+            color: #a0aec0;
+            margin-top: 2px;
+            margin-left: 20px;
+            font-style: italic;
+        }
+
+        /* Dropzone */
+        .dropzone {
+            display: inline-block;
+            min-width: 90px;
+            height: 28px;
+            margin: 0 5px;
+            border-bottom: 2px solid #a0aec0;
+            text-align: center;
+            vertical-align: middle;
+            font-weight: bold;
+            color: #4a5568;
+            transition: all 0.3s ease;
+            position: relative;
+            top: -2px;
+        }
+
+        .dropzone.filled {
+            border: 2px dashed #667eea;
+            background-color: #f0f4ff;
+            border-radius: 6px;
+            height: auto;
+            padding: 2px 12px;
+            cursor: pointer;
+        }
+
+        .dropzone.correct { background-color: #c6f6d5; border-color: #48bb78; color: #22543d; }
+        .dropzone.wrong { background-color: #fed7d7; border-color: #e53e3e; color: #742a2a; }
+
+        /* Buttons & Results */
+        .action-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-check {
+            background-color: #48bb78;
+            color: white;
+            box-shadow: 0 4px 10px rgba(72, 187, 120, 0.3);
+        }
+        .btn-check:hover { background-color: #38a169; }
+
+        .btn-secondary {
+            background-color: #edf2f7;
+            color: #4a5568;
+        }
+        .btn-secondary:hover { background-color: #e2e8f0; }
+
+        .hidden { display: none !important; }
+
+        #result-box {
+            text-align: center;
+            padding: 20px;
+            border-radius: 12px;
+            background: #f7fafc;
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .quiz-container { padding: 20px; }
+            h2 { font-size: 20px; }
+            .question-text { font-size: 14px; }
+            .draggable { font-size: 13px; padding: 6px 12px; }
+            .mode-btn { font-size: 12px; padding: 8px 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container fade-in" id="main-container">
+        <div class="header">
+            <h2>English Quiz A1</h2>
+            <div class="mode-selector">
+                <button class="mode-btn active" data-mode="vocabulary">📚 Vocabulary</button>
+                <button class="mode-btn" data-mode="grammar">✏️ Grammar</button>
+            </div>
+            <p class="instruction" id="instruction-text">
+                Seret (drag) kotak jawaban ke garis yang kosong. Klik garis untuk menghapus.
+            </p>
+        </div>
+
+        <div class="drag-options" id="drag-options"></div>
+        <div id="quiz-content" class="fade-in"></div>
+        
+        <div id="result-box" class="hidden fade-in"></div>
+
+        <div class="action-group">
+            <button class="btn btn-check" id="check-btn">✔️ Periksa Jawaban</button>
+            <button class="btn btn-secondary hidden" id="retry-btn">🔄 Coba Lagi (Hapus Jawaban Salah)</button>
+            <button class="btn btn-secondary hidden" id="reset-btn">✨ Generate Soal Baru</button>
+        </div>
+    </div>
+
+    <script>
+        // Bank Soal A1 (Lebih dari 5 soal agar bisa diacak)
+        const questionBank = {
+            vocabulary: [
+                { q: "I always <span class='dropzone'></span> water in the morning.", a: "drink", t: "Saya selalu minum air di pagi hari." },
+                { q: "She has a red <span class='dropzone'></span>.", a: "apple", t: "Dia memiliki apel merah." },
+                { q: "They <span class='dropzone'></span> football every weekend.", a: "play", t: "Mereka bermain sepak bola setiap akhir pekan." },
+                { q: "Please open the <span class='dropzone'></span>.", a: "door", t: "Tolong buka pintunya." },
+                { q: "I <span class='dropzone'></span> a good book at night.", a: "read", t: "Saya membaca buku yang bagus di malam hari." },
+                { q: "My father drives a black <span class='dropzone'></span>.", a: "car", t: "Ayahku mengendarai mobil hitam." },
+                { q: "We <span class='dropzone'></span> dinner at 7 PM.", a: "eat", t: "Kami makan malam jam 7 malam." },
+                { q: "He works in a big <span class='dropzone'></span>.", a: "hospital", t: "Dia bekerja di rumah sakit besar." },
+                { q: "Do you want to <span class='dropzone'></span> a movie?", a: "watch", t: "Apakah kamu ingin menonton film?" },
+                { q: "I need to <span class='dropzone'></span> some eggs.", a: "buy", t: "Saya perlu membeli beberapa telur." }
+            ],
+            grammar: [
+                { q: "I <span class='dropzone'></span> a student.", a: "am", t: "Saya adalah seorang siswa." },
+                { q: "She <span class='dropzone'></span> very happy today.", a: "is", t: "Dia sangat bahagia hari ini." },
+                { q: "They <span class='dropzone'></span> my best friends.", a: "are", t: "Mereka adalah sahabatku." },
+                { q: "<span class='dropzone'></span> is your name?", a: "What", t: "Siapa namamu?" },
+                { q: "<span class='dropzone'></span> do you live?", a: "Where", t: "Di mana kamu tinggal?" },
+                { q: "This is <span class='dropzone'></span> book.", a: "my", t: "Ini adalah bukuku." },
+                { q: "He goes to school <span class='dropzone'></span> bus.", a: "by", t: "Dia pergi ke sekolah dengan bus." },
+                { q: "The cat is <span class='dropzone'></span> the table.", a: "under", t: "Kucing itu ada di bawah meja." },
+                { q: "<span class='dropzone'></span> she like apples?", a: "Does", t: "Apakah dia suka apel?" },
+                { q: "I <span class='dropzone'></span> not like spicy food.", a: "do", t: "Saya tidak suka makanan pedas." }
+            ]
+        };
+
+        // 8 Warna Menarik untuk Pilihan Jawaban
+        const palette = ["#FF6B6B", "#4ECDC4", "#FFD166", "#1A535C", "#845EC2", "#D65DB1", "#FF9671", "#2D98DA"];
+        
+        let currentMode = 'vocabulary';
+        let currentQuestions = [];
+
+        // Elemen DOM
+        const modeBtns = document.querySelectorAll('.mode-btn');
+        const dragOptionsContainer = document.getElementById('drag-options');
+        const quizContentContainer = document.getElementById('quiz-content');
+        const checkBtn = document.getElementById('check-btn');
+        const retryBtn = document.getElementById('retry-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const resultBox = document.getElementById('result-box');
+        const mainContainer = document.getElementById('main-container');
+
+        // Fungsi Acak Array (Fisher-Yates)
+        function shuffleArray(array) {
+            let shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        // Fungsi Generate Soal Baru
+        function generateQuiz(mode) {
+            currentMode = mode;
+            
+            // Reset UI State
+            checkBtn.classList.remove('hidden');
+            retryBtn.classList.add('hidden');
+            resetBtn.classList.add('hidden');
+            resultBox.classList.add('hidden');
+            resultBox.innerHTML = '';
+            
+            // Tambahkan animasi transisi
+            mainContainer.classList.remove('fade-in');
+            void mainContainer.offsetWidth; // trigger reflow
+            mainContainer.classList.add('fade-in');
+
+            // 1. Ambil 5 Soal Acak
+            const shuffledBank = shuffleArray(questionBank[mode]);
+            currentQuestions = shuffledBank.slice(0, 5);
+
+            // 2. Kumpulkan Jawaban Benar
+            let options = currentQuestions.map(q => q.a);
+
+            // 3. Tambahkan 3 Distractor (Pengecoh) dari soal yang tersisa
+            const remainingBank = shuffledBank.slice(5);
+            for(let i=0; i<3; i++) {
+                if(remainingBank[i]) options.push(remainingBank[i].a);
+            }
+
+            // Acak pilihan jawaban
+            options = shuffleArray(options);
+
+            // 4. Render Pilihan Jawaban
+            dragOptionsContainer.innerHTML = '';
+            options.forEach((opt, index) => {
+                const div = document.createElement('div');
+                div.classList.add('draggable');
+                div.setAttribute('draggable', 'true');
+                div.setAttribute('data-value', opt);
+                div.style.backgroundColor = palette[index % palette.length];
+                div.textContent = opt;
+                dragOptionsContainer.appendChild(div);
+            });
+
+            // 5. Render Pertanyaan
+            quizContentContainer.innerHTML = '';
+            currentQuestions.forEach((item, index) => {
+                const qBox = document.createElement('div');
+                qBox.classList.add('question-box');
+                
+                // Menambahkan data-answer ke dalam dropzone
+                const questionHTML = item.q.replace("<span class='dropzone'></span>", `<span class='dropzone' data-answer='${item.a}'></span>`);
+                
+                qBox.innerHTML = `
+                    <div class="question-text">${index + 1}. ${questionHTML}</div>
+                    <div class="translation">${item.t}</div>
+                `;
+                quizContentContainer.appendChild(qBox);
+            });
+
+            attachDragDropEvents();
+        }
+
+        // Fungsi Logika Drag and Drop
+        function attachDragDropEvents() {
+            const draggables = document.querySelectorAll('.draggable');
+            const dropzones = document.querySelectorAll('.dropzone');
+
+            draggables.forEach(draggable => {
+                draggable.addEventListener('dragstart', (e) => {
+                    e.dataTransfer.setData('text/plain', draggable.dataset.value);
+                });
+            });
+
+            dropzones.forEach(zone => {
+                zone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    if(!zone.classList.contains('correct')) {
+                        zone.style.opacity = '0.5';
+                    }
+                });
+
+                zone.addEventListener('dragleave', () => {
+                    zone.style.opacity = '1';
+                });
+
+                zone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    zone.style.opacity = '1';
+                    
+                    // Jangan izinkan drop jika sudah benar (saat mode coba lagi)
+                    if(zone.classList.contains('correct')) return;
+                    
+                    const droppedData = e.dataTransfer.getData('text/plain');
+                    zone.textContent = droppedData;
+                    zone.classList.add('filled');
+                    zone.classList.remove('wrong'); // Hapus merah jika ditimpa
+                });
+
+                zone.addEventListener('click', () => {
+                    // Hanya bisa menghapus jika belum disubmit benar
+                    if(zone.classList.contains('filled') && !zone.classList.contains('correct')) {
+                        zone.textContent = '';
+                        zone.classList.remove('filled', 'wrong');
+                    }
+                });
+            });
+        }
+
+        // Event Ganti Mode
+        modeBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                modeBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                generateQuiz(btn.dataset.mode);
+            });
+        });
+
+        // Event Periksa Jawaban
+        checkBtn.addEventListener('click', () => {
+            const dropzones = document.querySelectorAll('.dropzone');
+            let score = 0;
+            let total = dropzones.length;
+
+            // Validasi apakah semua sudah diisi
+            const isAllFilled = Array.from(dropzones).every(zone => zone.textContent.trim() !== '');
+            if (!isAllFilled) {
+                alert('⚠️ Ops! Tolong isi semua garis yang kosong terlebih dahulu.');
+                return;
+            }
+
+            dropzones.forEach(zone => {
+                const correctAnswer = zone.dataset.answer;
+                const userAnswer = zone.textContent.trim();
+
+                if (userAnswer === correctAnswer) {
+                    zone.classList.add('correct');
+                    zone.classList.remove('wrong');
+                    score++;
+                } else {
+                    zone.classList.add('wrong');
+                    zone.classList.remove('correct');
+                }
+            });
+
+            // Tampilkan Hasil
+            const percentage = (score / total) * 100;
+            let feedback = "";
+            let color = "";
+
+            if (percentage === 100) {
+                feedback = "🏆 Sempurna! Kamu luar biasa!";
+                color = "#2b6cb0";
+            } else if (percentage >= 80) {
+                feedback = "🌟 Hebat! Hampir sempurna.";
+                color = "#2c7a7b";
+            } else if (percentage >= 60) {
+                feedback = "👍 Bagus! Terus berlatih ya.";
+                color = "#b7791f";
+            } else {
+                feedback = "💪 Jangan menyerah, ayo coba lagi!";
+                color = "#c53030";
+            }
+
+            resultBox.innerHTML = `
+                <div style="font-size: 30px; margin-bottom: 10px;">Skor: ${percentage}%</div>
+                <div style="color: ${color};">${feedback}</div>
+            `;
+            resultBox.classList.remove('hidden');
+
+            // Atur Visibilitas Tombol
+            checkBtn.classList.add('hidden');
+            resetBtn.classList.remove('hidden');
+            
+            if (percentage < 100) {
+                retryBtn.classList.remove('hidden');
+            }
+        });
+
+        // Event Coba Lagi (Hanya mengosongkan jawaban salah)
+        retryBtn.addEventListener('click', () => {
+            const dropzones = document.querySelectorAll('.dropzone');
+            dropzones.forEach(zone => {
+                if (zone.classList.contains('wrong')) {
+                    zone.textContent = '';
+                    zone.classList.remove('filled', 'wrong');
+                }
+            });
+            
+            checkBtn.classList.remove('hidden');
+            retryBtn.classList.add('hidden');
+            resetBtn.classList.add('hidden');
+            resultBox.classList.add('hidden');
+        });
+
+        // Event Generate Soal Baru (Reset Total)
+        resetBtn.addEventListener('click', () => {
+            generateQuiz(currentMode);
+        });
+
+        // Inisialisasi Kuis Pertama Kali
+        generateQuiz('vocabulary');
+    </script>
+</body>
+</html>
